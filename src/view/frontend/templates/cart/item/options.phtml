@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\CatalogProductOptionCart\Block\Cart\Item\Options;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
+/** @var Options $block */
+
+$options = $block->getOptionList();
+?>
+<div class="item-option-prices-wrapper">
+    <?php if ($options): ?>
+        <div class="item-option-prices">
+            <div class="item-option-prices-title"><?= $escaper->escapeHtml(__('Selected product options')) ?></div>
+            <dl>
+                <?php foreach ($options as $option): ?>
+                    <div class="item-option-price<?= $option['price'] < 0 ? ' item-option-discount' : '' ?>">
+                        <dt><?= $escaper->escapeHtml($option['label']) ?>:</dt>
+                        <dd class="item-option-value">
+                            <?= $escaper->escapeHtml($block->getOptionValueHtml($option), ['span', 'a', 'br']) ?>
+                        </dd>
+                        <dd class="item-option-amount">
+                            <?php if ($block->isShowingBothPrices()): ?>
+                                <span class="price-including-tax">
+                                    <?= /* @noEscape */ $block->formatPrice($option['price_incl_tax']) ?>
+                                </span>
+                                <span class="price-excluding-tax">
+                                    <?= $escaper->escapeHtml(__('Excl. Tax')) ?>:
+                                    <?= /* @noEscape */ $block->formatPrice($option['price_excl_tax']) ?>
+                                </span>
+                            <?php else: ?>
+                                <?= $escaper->escapeHtml($block->formatPrice($option['price']), ['span']) ?>
+                            <?php endif; ?>
+                        </dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+        </div>
+    <?php endif; ?>
+    <div class="item-option-prices-actions">
+        <?= /* @noEscape */ $block->getData('action_html') ?>
+    </div>
+</div>
